@@ -1,10 +1,12 @@
 import React, { useState, useRef } from 'react';
 import { 
-  Clock, CheckCircle2, Activity, HardDrive, Video, Camera, 
-  AlertTriangle, Car, TrendingUp, Upload, X, Calendar, 
-  Layers, ChevronRight, MapPin, FileText 
+  Calendar, User, ChevronDown, UploadCloud, Info, CheckCircle2, 
+  Circle, Play, Eye, Video, AlertTriangle, Car, TrendingUp
 } from "lucide-react";
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
+import { 
+  PieChart, Pie, Cell, Tooltip, ResponsiveContainer,
+  LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid
+} from "recharts";
 import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
@@ -13,387 +15,358 @@ const Dashboard = () => {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
 
-  // Mock Data for Charts and Tables
-  const totalViolations = 251;
+  // --- MOCK DATA ---
   const violationDistributionData = [
-    { name: "Speeding", value: 124, color: "#6366f1" },
-    { name: "Red Light", value: 85, color: "#f97316" },
-    { name: "Illegal U-Turn", value: 42, color: "#10b981" },
+    { name: "Red Light Jump", value: 56, color: "#ef4444" },
+    { name: "No Helmet", value: 28, color: "#f59e0b" },
+    { name: "Wrong Lane", value: 22, color: "#3b82f6" },
+    { name: "Without Seatbelt", value: 12, color: "#22c55e" },
+    { name: "Others", value: 10, color: "#64748b" },
   ];
 
-  const topCameras = [
-    { name: "Cam_North_Hwy", location: "Mile Marker 42", count: 124 },
-    { name: "Cam_Intersection_4th", location: "Downtown", count: 85 },
-    { name: "Cam_Toll_South", location: "City Limits", count: 42 },
+  const lineChartData = [
+    { name: '18 May', val: 10 }, { name: '19 May', val: 18 }, { name: '20 May', val: 15 },
+    { name: '21 May', val: 28 }, { name: '22 May', val: 20 }, { name: '23 May', val: 25 }, { name: '24 May', val: 18 }
   ];
 
-  const recentDetections = [
-    { id: "V-8492", amount: "Red Light", source: "Cam_North_Main", status: "Pending" },
-    { id: "V-8491", amount: "Speeding", source: "dashcam_04.mp4", status: "Verified" },
-    { id: "V-8490", amount: "Illegal U-Turn", source: "highway_mon.avi", status: "Verified" },
-    { id: "V-8489", amount: "Speeding", source: "Cam_Toll_South", status: "Verified" },
+  const barChartData = [
+    { hour: '0', val: 5 }, { hour: '4', val: 12 }, { hour: '8', val: 24 }, 
+    { hour: '12', val: 18 }, { hour: '16', val: 32 }, { hour: '20', val: 15 }, { hour: '24', val: 8 }
   ];
 
-  const pendingReviewsCount = 12;
-
-  // Handle file selection via input click
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file && file.type.startsWith('video/')) {
-      setSelectedFile(file);
-    }
-  };
-
-  // Handle drag and drop events
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = () => {
-    setIsDragging(false);
-  };
-
+  // --- HANDLERS ---
+  const handleDragOver = (e) => { e.preventDefault(); setIsDragging(true); };
+  const handleDragLeave = () => { setIsDragging(false); };
   const handleDrop = (e) => {
     e.preventDefault();
     setIsDragging(false);
     const file = e.dataTransfer.files[0];
-    if (file && file.type.startsWith('video/')) {
-      setSelectedFile(file);
-    }
+    if (file && file.type.startsWith('video/')) setSelectedFile(file);
   };
 
   return (
-    <div className="w-full font-sans">
-      {/* TOP SECTION: PAGE HEADER */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+    <div className="w-full font-sans text-slate-800 bg-[#f8fafc] min-h-screen">
+      
+      {/* --- HEADER --- */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <div>
-          <h1 className="text-[28px] font-bold text-slate-900 tracking-tight">
-            TrafficGuard Overview 👋
-          </h1>
-          <p className="text-slate-400 text-sm mt-0.5">
-            Here's what's happening across your camera network today.
-          </p>
+          <h1 className="text-2xl font-bold text-slate-900">Video Analysis Dashboard</h1>
+          <p className="text-slate-500 text-sm mt-1">Upload pre-recorded traffic videos and detect violations automatically</p>
         </div>
-
-        {/* Date Filter Mock */}
-        <div className="flex items-center gap-2 bg-white border border-slate-200/80 px-4 py-2.5 rounded-xl shadow-sm text-slate-600 font-medium text-sm w-full sm:w-auto cursor-pointer hover:bg-slate-50 transition">
-          <Calendar size={16} className="text-purple-500 shrink-0" />
-          <span>Today: {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-        </div>
-      </div>
-
-      {/* METRICS SUMMARY CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-        {[
-          {
-            title: "Total Videos",
-            value: "15",
-            change: "+2 this week",
-            icon: <Video size={22} />,
-            color: "bg-purple-50 text-purple-600 border-purple-100/50",
-          },
-          {
-            title: "Detected Violations",
-            value: totalViolations.toString(),
-            change: "+12% this month",
-            icon: <AlertTriangle size={22} />,
-            color: "bg-blue-50 text-blue-600 border-blue-100/50",
-          },
-          {
-            title: "Vehicles Analyzed",
-            value: "2,350",
-            change: "+5.2% this month",
-            icon: <Car size={22} />,
-            color: "bg-emerald-50 text-emerald-600 border-emerald-100/50",
-          },
-          {
-            title: "Violation Rate",
-            value: "5.45%",
-            change: "-0.5% this month",
-            icon: <TrendingUp size={22} />,
-            color: "bg-orange-50 text-orange-600 border-orange-100/50",
-          },
-        ].map((card) => (
-          <div
-            key={card.title}
-            className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex items-start justify-between transition hover:shadow-md"
-          >
-            <div>
-              <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider">
-                {card.title}
-              </p>
-              <h2 className="text-[26px] font-extrabold text-slate-900 mt-1.5 tracking-tight">
-                {card.value}
-              </h2>
-              <p className="text-emerald-500 text-xs font-semibold mt-1 flex items-center gap-0.5">
-                {card.change}
-              </p>
-            </div>
-            <div className={`p-3.5 rounded-xl border ${card.color}`}>
-              {card.icon}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* HIGH-PERFORMANCE DATA VISUALIZATION GRAPH GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
         
-        {/* INTERACTIVE UPLOADER MODULE */}
-        <div className="lg:col-span-8 bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex flex-col justify-between min-h-[420px]">
-          <div className="flex justify-between items-center mb-4">
+        <div className="flex items-center gap-4">
+          {/* Date Pill */}
+          <div className="flex items-center gap-3 bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-sm">
+            <Calendar size={18} className="text-slate-400" />
             <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Upload & Analyze Video
-              </h2>
-              <p className="text-slate-400 text-xs mt-0.5">
-                Submit local dashcam or traffic footage for processing
-              </p>
-            </div>
-            <button className="bg-slate-50 border border-slate-200/80 hover:bg-slate-100 text-slate-700 font-semibold text-xs px-3.5 py-2 rounded-xl transition">
-              History
-            </button>
-          </div>
-          
-          <div 
-            className={`flex-1 w-full border-2 border-dashed rounded-xl p-10 flex flex-col items-center justify-center transition-colors ${
-              isDragging ? "border-blue-500 bg-blue-50" : "border-gray-300 empty-state-dashed cursor-pointer"
-            }`}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-            onClick={() => !selectedFile && fileInputRef.current?.click()}
-          >
-            <input 
-              type="file"
-              accept="video/mp4,video/avi,video/quicktime"
-              className="hidden"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-            />
-
-            {selectedFile ? (
-              <div className="text-center w-full">
-                <div className="mx-auto w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-4">
-                  <Video size={32} />
-                </div>
-                <p className="text-slate-800 font-semibold text-lg truncate max-w-md mx-auto">{selectedFile.name}</p>
-                <p className="text-slate-500 text-sm mb-6">{(selectedFile.size / (1024 * 1024)).toFixed(2)} MB</p>
-                
-                <div className="flex items-center justify-center gap-4">
-                  <button onClick={(e) => { e.stopPropagation(); setSelectedFile(null); }} className="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg font-medium transition flex items-center gap-2">
-                    <X size={18} /> Cancel
-                  </button>
-                  <button onClick={(e) => { e.stopPropagation(); console.log("Ready to upload:", selectedFile); }} className="px-6 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg font-medium transition shadow-sm flex items-center gap-2">
-                    <Upload size={18} /> Analyze Video
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <>
-                <svg className={`w-12 h-12 mb-3 transition-colors ${isDragging ? "text-blue-500" : "text-gray-400"}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-                </svg>
-                <p className="text-slate-700 font-medium">Drag & drop your video file here</p>
-                <p className="text-slate-400 text-sm my-2">or</p>
-                <button className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition shadow-sm font-medium" onClick={(e) => { e.preventDefault(); fileInputRef.current?.click(); }}>Browse Files</button>
-                <p className="text-xs text-slate-400 mt-4">Supported formats: MP4, AVI, MOV | Max size: 2GB</p>
-              </>
-            )}
-          </div>
-          
-        </div>
-
-        {/* DOUGHNUT PIE CHART: VIOLATION BREAKDOWN */}
-        <div className="lg:col-span-4 bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex flex-col justify-between min-h-[420px]">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Violations Overview
-            </h2>
-            <p className="text-slate-400 text-xs mt-0.5">
-              Distribution by violation types
-            </p>
-          </div>
-
-          <div className="flex-1 w-full h-[220px] relative my-2">
-            <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
-              <PieChart>
-                <Pie
-                  data={violationDistributionData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={65}
-                  outerRadius={85}
-                  paddingAngle={5}
-                  dataKey="value"
-                >
-                  {violationDistributionData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip formatter={(value) => [`${value} Incidents`]} />
-              </PieChart>
-            </ResponsiveContainer>
-
-            {/* Absoluted Core Total Aggregate Visual Node */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none transform translate-y-[-4px]">
-              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                Total
-              </span>
-              <span className="text-2xl font-black text-slate-800">
-                {totalViolations}
-              </span>
+              <p className="text-xs font-bold text-slate-700">24 May 2025</p>
+              <p className="text-[10px] text-slate-500">Saturday, 10:30 AM</p>
             </div>
           </div>
-
-          {/* Micro-Badges Component List Grid Layout */}
-          <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-slate-600 mt-2">
-            {violationDistributionData.map((item) => (
-              <div key={item.name} className="flex items-center gap-2 border border-slate-50 p-2 rounded-xl bg-slate-50/50">
-                <span className="w-2.5 h-2.5 rounded-full block shrink-0" style={{ backgroundColor: item.color }} />
-                <span className="truncate">{item.name} ({item.value})</span>
-              </div>
-            ))}
+          {/* User Profile Pill */}
+          <div className="flex items-center gap-3 bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-sm cursor-pointer hover:bg-slate-50">
+            <div className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center text-slate-500">
+              <User size={16} />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-slate-700">Admin</p>
+              <p className="text-[10px] text-slate-500">Administrator</p>
+            </div>
+            <ChevronDown size={14} className="text-slate-400 ml-2" />
           </div>
         </div>
       </div>
 
-      {/* LOWER DATA MATRIX SECTION GRID CONTAINER */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* --- MAIN GRID LAYOUT --- */}
+      <div className="flex flex-col xl:flex-row gap-6">
         
-        {/* LEFT AREA PANEL: TOP CAMERAS/SOURCES */}
-        <div className="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold text-slate-900">
-              Top Detection Sources
-            </h2>
-            <button onClick={() => navigate("/analytics")} className="text-purple-600 hover:text-purple-700 font-bold text-xs transition">
-              View All
-            </button>
-          </div>
-
-          <div className="overflow-hidden rounded-xl border border-slate-100">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-slate-50 font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-100">
-                <tr>
-                  <th className="p-3 pl-4">Source</th>
-                  <th className="p-3 text-right pr-4">Violations</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700 font-medium">
-                {topCameras.map((cam) => (
-                  <tr key={cam.name} className="hover:bg-slate-50/40 transition-colors">
-                    <td className="p-3 pl-4">
-                      <div className="flex flex-col">
-                        <span className="font-semibold text-slate-900">{cam.name}</span>
-                        <span className="text-slate-400 flex items-center gap-1 mt-0.5"><MapPin size={10}/> {cam.location}</span>
-                      </div>
-                    </td>
-                    <td className="p-3 text-right pr-4 text-slate-900 font-bold">{cam.count}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* CENTER AREA PANEL: RECENT DETECTIONS */}
-        <div className="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold text-slate-900">
-              Recent Detections
-            </h2>
-            <button onClick={() => navigate("/violations")} className="text-purple-600 hover:text-purple-700 font-bold text-xs transition">
-              View All
-            </button>
-          </div>
-
-          <div className="overflow-hidden rounded-xl border border-slate-100">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-slate-50 font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-100">
-                <tr>
-                  <th className="p-3.5 pl-4">Incident ID</th>
-                  <th className="p-3.5">Type & Source</th>
-                  <th className="p-3.5 text-right pr-4">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700 font-medium">
-                {recentDetections.map((order) => (
-                  <tr key={order.id} className="hover:bg-slate-50/40 transition-colors">
-                    <td className="p-3.5 pl-4 font-bold text-purple-600">{order.id}</td>
-                    <td className="p-3.5 flex flex-col">
-                      <span className="text-slate-900 font-bold">{order.amount}</span>
-                      <span className="text-slate-400">{order.source}</span>
-                    </td>
-                    <td className="p-3.5 text-right pr-4">
-                      <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full inline-block ${
-                        order.status === "Verified" ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"
-                      }`}>
-                        {order.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* RIGHT AREA PANEL: LIVE OPERATIONAL ACTION REMINDERS BLOCK */}
-        <div className="lg:col-span-3 bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
-          <h2 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <Layers size={18} className="text-purple-500" /> System Reminders
-          </h2>
-
-          <div className="space-y-2.5">
-            {[
-              {
-                label: "Pending Reviews",
-                icon: <Clock size={15} />,
-                color: "bg-amber-50 text-amber-600 border-amber-100",
-                action: () => navigate("/violations"),
-                count: pendingReviewsCount > 0 ? pendingReviewsCount : null,
-              },
-              {
-                label: "Storage Capacity",
-                icon: <HardDrive size={15} />,
-                color: "bg-blue-50 text-blue-600 border-blue-100",
-                action: () => navigate("/settings"),
-                count: "42%", 
-              },
-              {
-                label: "Generate Report",
-                icon: <FileText size={15} />,
-                color: "bg-purple-50 text-purple-600 border-purple-100",
-                action: () => navigate("/reports"),
-              },
-              {
-                label: "Analysis Engine",
-                icon: <Activity size={15} />,
-                color: "bg-emerald-50 text-emerald-600 border-emerald-100",
-                action: () => navigate("/settings"),
-                count: "ONLINE",
-              },
-            ].map((reminder) => (
-              <button
-                key={reminder.label}
-                onClick={reminder.action}
-                className="w-full bg-white border border-slate-200/60 hover:border-slate-300 rounded-xl p-3 flex items-center justify-between text-xs font-semibold text-slate-700 transition hover:bg-slate-50/50 group"
+        {/* ================= LEFT COLUMN (OPERATIONS) ================= */}
+        <div className="flex-1 space-y-6">
+          
+          {/* TOP ROW: Upload & Progress */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            {/* Upload Module */}
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+              <h2 className="text-sm font-bold text-slate-800 mb-4">Upload & Analyze Video</h2>
+              
+              <div 
+                className={`flex-1 border-2 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center transition-colors ${
+                  isDragging ? "border-blue-500 bg-blue-50" : "border-slate-300 hover:border-slate-400 bg-slate-50/50"
+                }`}
+                onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className={`p-2 rounded-lg border ${reminder.color}`}>{reminder.icon}</div>
-                  <span className="truncate">{reminder.label}</span>
+                <input type="file" accept="video/*" className="hidden" ref={fileInputRef} onChange={(e) => setSelectedFile(e.target.files[0])} />
+                <UploadCloud size={36} className="text-slate-400 mb-3" />
+                <p className="text-sm font-medium text-slate-700 mb-1">Drag & drop your video file here</p>
+                <p className="text-xs text-slate-400 mb-4">or</p>
+                <button 
+                  onClick={() => fileInputRef.current?.click()}
+                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 px-6 rounded-lg transition"
+                >
+                  Browse Files
+                </button>
+                <p className="text-[10px] text-slate-400 mt-6">Supported formats: MP4, AVI, MOV &nbsp;|&nbsp; Max size: 2GB</p>
+              </div>
+
+              <div className="mt-4 bg-blue-50/80 border border-blue-100 rounded-lg p-3 flex items-start gap-2.5">
+                <div className="bg-blue-500 text-white rounded-full p-0.5 mt-0.5 shrink-0"><Info size={12} /></div>
+                <p className="text-xs text-blue-800 leading-relaxed">Once analysis is complete, violations will be listed with timestamps and evidence frames.</p>
+              </div>
+            </div>
+
+            {/* Analysis Progress */}
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h2 className="text-sm font-bold text-slate-800 mb-4">Analysis Progress</h2>
+              
+              <p className="text-sm font-semibold text-slate-700 mb-2">traffic_video_01.mp4</p>
+              <div className="flex items-center gap-3 mb-6">
+                <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="h-full bg-blue-600 rounded-full w-[75%]"></div>
                 </div>
-                <div className="flex items-center gap-2">
-                  {reminder.count && (
-                    <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-bold text-[10px]">{reminder.count}</span>
-                  )}
-                  <ChevronRight size={14} className="text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                <span className="text-xs font-bold text-slate-700">75%</span>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex justify-between items-center text-sm">
+                  <div className="flex items-center gap-2 text-emerald-600 font-medium">
+                    <CheckCircle2 size={16} /> Video Upload
+                  </div>
+                  <span className="text-emerald-600 text-xs">Completed</span>
                 </div>
-              </button>
-            ))}
+                <div className="flex justify-between items-center text-sm">
+                  <div className="flex items-center gap-2 text-emerald-600 font-medium">
+                    <CheckCircle2 size={16} /> Frame Extraction
+                  </div>
+                  <span className="text-emerald-600 text-xs">Completed</span>
+                </div>
+                <div className="flex justify-between items-center text-sm">
+                  <div className="flex items-center gap-2 text-blue-600 font-medium">
+                    <Circle size={16} className="animate-pulse" /> AI Analysis
+                  </div>
+                  <span className="text-blue-600 text-xs font-semibold">In Progress</span>
+                </div>
+                <div className="flex justify-between items-center text-sm">
+                  <div className="flex items-center gap-2 text-slate-400">
+                    <div className="w-4 h-4 border-2 border-slate-300 rounded block" /> Generating Results
+                  </div>
+                  <span className="text-slate-400 text-xs">Pending</span>
+                </div>
+              </div>
+            </div>
           </div>
+
+          {/* MIDDLE ROW: Recent Analyzed Videos Table */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="p-5 border-b border-slate-100">
+              <h2 className="text-sm font-bold text-slate-800">Recent Analyzed Videos</h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-slate-50 text-slate-500 border-b border-slate-100">
+                  <tr>
+                    <th className="p-4 font-medium">Video Name</th>
+                    <th className="p-4 font-medium">Uploaded On</th>
+                    <th className="p-4 font-medium">Duration</th>
+                    <th className="p-4 font-medium">Violations</th>
+                    <th className="p-4 font-medium">Status</th>
+                    <th className="p-4 font-medium text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-700">
+                  {[
+                    { name: "traffic_video_01.mp4", date: "24 May 2025, 10:15 AM", dur: "00:10:24", viol: 12, stat: "In Progress", color: "text-blue-600" },
+                    { name: "city_traffic_road.mp4", date: "24 May 2025, 09:45 AM", dur: "00:08:30", viol: 18, stat: "Completed", color: "text-emerald-600" },
+                    { name: "highway_footage.mp4", date: "23 May 2025, 06:30 PM", dur: "00:15:12", viol: 25, stat: "Completed", color: "text-emerald-600" },
+                    { name: "intersection_cam.mp4", date: "23 May 2025, 04:20 PM", dur: "00:07:45", viol: 8, stat: "Completed", color: "text-emerald-600" },
+                    { name: "evening_traffic.mp4", date: "22 May 2025, 08:10 PM", dur: "00:12:05", viol: 15, stat: "Completed", color: "text-emerald-600" },
+                  ].map((row, i) => (
+                    <tr key={i} className="hover:bg-slate-50/50">
+                      <td className="p-4 flex items-center gap-3">
+                        <div className="w-10 h-7 bg-slate-800 rounded flex items-center justify-center relative overflow-hidden">
+                          <Play size={12} className="text-white relative z-10" fill="currentColor" />
+                        </div>
+                        <span className="font-medium">{row.name}</span>
+                      </td>
+                      <td className="p-4">{row.date}</td>
+                      <td className="p-4">{row.dur}</td>
+                      <td className="p-4 text-red-500 font-bold">{row.viol}</td>
+                      <td className="p-4">
+                        <div className={`flex items-center gap-1.5 ${row.color}`}>
+                          {row.stat === "In Progress" ? <Circle size={12} className="animate-pulse"/> : <CheckCircle2 size={12}/>}
+                          <span className="font-medium">{row.stat}</span>
+                        </div>
+                      </td>
+                      <td className="p-4 text-center">
+                        <button className="text-slate-400 hover:text-slate-600 transition p-1 border border-slate-200 rounded-md bg-white">
+                          <Eye size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="p-3 bg-slate-50 border-t border-slate-100 flex justify-center">
+              <button className="text-blue-600 text-xs font-bold border border-blue-200 bg-white hover:bg-blue-50 px-6 py-1.5 rounded-full transition">
+                View All Videos
+              </button>
+            </div>
+          </div>
+
+          {/* BOTTOM ROW: Analytics Charts */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h2 className="text-xs font-bold text-slate-800 mb-4">Violations Over Time</h2>
+              <div className="h-[120px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={lineChartData}>
+                    <Line type="monotone" dataKey="val" stroke="#3b82f6" strokeWidth={2} dot={{r:3, fill:"#3b82f6"}} />
+                    <YAxis hide domain={['dataMin - 5', 'dataMax + 5']} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="flex justify-between text-[9px] text-slate-400 font-medium px-2">
+                <span>18 May</span><span>19 May</span><span>20 May</span><span>21 May</span><span>22 May</span><span>23 May</span><span>24 May</span>
+              </div>
+            </div>
+
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h2 className="text-xs font-bold text-slate-800 mb-4">Violations by Hour</h2>
+              <div className="h-[120px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={barChartData}>
+                    <Bar dataKey="val" fill="#3b82f6" radius={[2, 2, 0, 0]} />
+                    <YAxis hide />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="flex justify-between text-[9px] text-slate-400 font-medium px-2">
+                <span>0</span><span>4</span><span>8</span><span>12</span><span>16</span><span>20</span><span>24</span>
+              </div>
+            </div>
+
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center justify-center">
+              <h2 className="text-xs font-bold text-slate-800 mb-2 w-full text-left">Detection Accuracy</h2>
+              <div className="relative w-28 h-28 mt-2">
+                {/* Visual Fake Radial Progress */}
+                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="40" fill="none" stroke="#f1f5f9" strokeWidth="12" />
+                  <circle cx="50" cy="50" r="40" fill="none" stroke="#1d4ed8" strokeWidth="12" strokeDasharray="251.2" strokeDashoffset="13" className="drop-shadow-md" />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-lg font-black text-slate-800">94.6%</span>
+                  <span className="text-[9px] text-slate-500 font-medium">Average</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        {/* ================= RIGHT COLUMN (SUMMARIES) ================= */}
+        <div className="w-full xl:w-[340px] flex flex-col gap-6 shrink-0">
+          
+          {/* Summary 2x2 Grid */}
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h2 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-1">Summary <span className="text-slate-400 font-normal text-xs">(All Videos)</span></h2>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-4 flex flex-col items-center text-center">
+                <div className="bg-blue-100 text-blue-600 p-2 rounded-full mb-2"><Video size={16}/></div>
+                <p className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold">Total Videos</p>
+                <p className="text-xl font-black text-slate-800 my-0.5">15</p>
+                <p className="text-[10px] text-slate-400">Analyzed</p>
+              </div>
+              <div className="border border-red-50 bg-red-50/30 rounded-xl p-4 flex flex-col items-center text-center">
+                <div className="bg-red-100 text-red-500 p-2 rounded-full mb-2"><AlertTriangle size={16}/></div>
+                <p className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold">Total Violations</p>
+                <p className="text-xl font-black text-slate-800 my-0.5">128</p>
+                <p className="text-[10px] text-slate-400">Detected</p>
+              </div>
+              <div className="border border-amber-50 bg-amber-50/30 rounded-xl p-4 flex flex-col items-center text-center">
+                <div className="bg-amber-100 text-amber-500 p-2 rounded-full mb-2"><Car size={16}/></div>
+                <p className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold">Vehicles Detected</p>
+                <p className="text-xl font-black text-slate-800 my-0.5">2,350</p>
+                <p className="text-[10px] text-slate-400">Total</p>
+              </div>
+              <div className="border border-emerald-50 bg-emerald-50/30 rounded-xl p-4 flex flex-col items-center text-center">
+                <div className="bg-emerald-100 text-emerald-500 p-2 rounded-full mb-2"><TrendingUp size={16}/></div>
+                <p className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold">Violation Rate</p>
+                <p className="text-xl font-black text-slate-800 my-0.5">5.45%</p>
+                <p className="text-[10px] text-slate-400">Of Vehicles</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Donut Chart Box */}
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+            <h2 className="text-sm font-bold text-slate-800 mb-4">Violation Type Distribution</h2>
+            <div className="flex items-center justify-between gap-4">
+              <div className="w-[140px] h-[140px] relative shrink-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={violationDistributionData} cx="50%" cy="50%" innerRadius={45} outerRadius={65} paddingAngle={2} dataKey="value" stroke="none">
+                      {violationDistributionData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span className="text-xl font-black text-slate-800 leading-none">128</span>
+                  <span className="text-[10px] font-semibold text-slate-400 mt-1">Total</span>
+                </div>
+              </div>
+              
+              <div className="flex-1 space-y-2.5">
+                {violationDistributionData.map((item) => (
+                  <div key={item.name} className="flex justify-between items-center text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                      <span className="text-slate-600 font-medium truncate max-w-[85px]">{item.name}</span>
+                    </div>
+                    <span className="text-slate-400">{item.value} <span className="text-[9px]">({((item.value/128)*100).toFixed(1)}%)</span></span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Recent Violations Vertical List */}
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex-1">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-sm font-bold text-slate-800">Recent Violations</h2>
+              <button className="text-blue-600 text-xs font-bold hover:underline">View All</button>
+            </div>
+            
+            <div className="space-y-4">
+              {[
+                { type: "Red Light Jump", date: "24 May 2025, 10:12 AM", video: "traffic_video_01.mp4", plate: "DL8CAXXXXX", color: "bg-red-500" },
+                { type: "No Helmet", date: "24 May 2025, 10:11 AM", video: "traffic_video_01.mp4", plate: "DL6SAXXXXX", color: "bg-amber-500" },
+                { type: "Wrong Lane", date: "24 May 2025, 10:08 AM", video: "city_traffic_road.mp4", plate: "DL1ZAXXXXX", color: "bg-blue-500" },
+                { type: "Without Seatbelt", date: "24 May 2025, 10:05 AM", video: "city_traffic_road.mp4", plate: "DL8CAMXXXX", color: "bg-emerald-500" },
+              ].map((v, i) => (
+                <div key={i} className="flex items-center gap-3 group cursor-pointer">
+                  <div className="w-14 h-10 bg-slate-200 rounded object-cover overflow-hidden relative shrink-0">
+                    <img src={`https://api.dicebear.com/7.x/shapes/svg?seed=${i}&backgroundColor=e2e8f0`} alt="thumb" className="w-full h-full opacity-50 grayscale" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className={`w-1.5 h-1.5 rounded-full ${v.color}`} />
+                      <p className="text-xs font-bold text-slate-800 truncate">{v.type}</p>
+                    </div>
+                    <p className="text-[10px] text-slate-500 mt-0.5">{v.date}</p>
+                    <p className="text-[9px] text-slate-400 truncate">Video: {v.video}</p>
+                  </div>
+                  <div className="border border-slate-200 px-2 py-1 rounded text-[10px] font-mono font-bold text-slate-600 shrink-0">
+                    {v.plate}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
