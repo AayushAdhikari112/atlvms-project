@@ -2,17 +2,18 @@ import { Routes, Route } from "react-router-dom";
 
 import MainLayout from "../layout/MainLayout";
 
+import Login from "../pages/Login";
 import Dashboard from "../pages/Dashboard";
 import UploadVideo from "../pages/UploadVideo";
 import VideoLibrary from "../pages/VideoLibrary";
-import Violations from "../pages/Violations";
 import Reports from "../pages/Reports";
-import Analytics from "../pages/Analytics";
 import Settings from "../pages/Settings";
 
 const AppRoutes = () => {
   return (
     <Routes>
+
+      <Route path="/login" element={<Login />} />
 
       <Route element={<MainLayout />}>
 
@@ -29,18 +30,8 @@ const AppRoutes = () => {
         />
 
         <Route
-          path="/violations"
-          element={<Violations />}
-        />
-
-        <Route
           path="/reports"
           element={<Reports />}
-        />
-
-        <Route
-          path="/analytics"
-          element={<Analytics />}
         />
 
         <Route
